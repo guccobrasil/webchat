@@ -1,106 +1,174 @@
-Markdown
+# 💬 Realtime WebChat with React & Supabase
 
-# 💬 WebChat Realtime
+Un aplicativo de chat em tempo real moderno, responsivo e modular construído com **React**, **Tailwind CSS** e **Supabase**.
 
-Um aplicativo de bate-papo em tempo real moderno, responsivo e de alta performance, construído com **React**, **Vite**, **Tailwind CSS** e **Supabase Realtime**.
-
-O sistema conta com autenticação social via **Google OAuth**, detecção de presença online, alerta de entrada de usuários e bloqueio automático de múltiplas sessões simultâneas da mesma conta.
+Este projeto conta com autenticação OAuth (Google), persistência de mensagens em banco de dados PostgreSQL com retenção automática, sincronização em tempo real via *Postgres Changes*, canal de *Broadcast* para indicador de digitação e gerenciamento de presença de usuários online.
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## 🚀 Funcionalidades
 
-- **[React 18+](https://react.dev/)** — Biblioteca para construção de interfaces de usuário dinâmicas.
-- **[Vite](https://vitejs.dev/)** — Build tool ultrarrápida para desenvolvimento frontend.
-- **[Supabase](https://supabase.com/)** — Backend-as-a-Service (Autenticação OAuth e WebSockets Realtime/Presence).
-- **[Tailwind CSS](https://tailwindcss.com/)** — Framework CSS utilitário para estilização e responsividade.
-
----
-
-## ✨ Funcionalidades
-
-- 🔒 **Autenticação com Google (OAuth):** Login seguro e sem necessidade de senhas.
-- ⚡ **Chat em Tempo Real:** Comunicação instantânea via WebSockets (Supabase Broadcast).
-- 🟢 **Indicador de Presença (Users Online):** Contagem dinâmica de usuários ativos na sala.
-- 👋 **Notificações do Sistema:** Alertas em itálico sempre que um novo usuário entra no chat.
-- ⛔ **Bloqueio de Sessão Duplicada:** Desconecta automaticamente se o mesmo e-mail for aberto em duas abas ou dispositivos simultâneos.
-- 🎨 **Interface Responsiva & UI/UX Amigável:** Layout escuro (*Dark Mode*), balões de mensagens diferenciados por remetente e auto-scroll suave.
-- 🧹 **Validação de Entrada:** Prevenção contra envio de mensagens vazias ou contendo apenas espaços.
+- 🔒 **Autenticação Segura**: Login social via Google OAuth integrado com Supabase Auth.
+- ⚡ **Mensagens em Tempo Real**: Atualizações instantâneas via `postgres_changes` do Supabase Realtime.
+- 📱 **Interface Moderna & Responsiva**: Styled com Tailwind CSS e suporte completo a avatares e formatadores de data/hora.
+- 🧹 **Gerenciamento Automático de Banco de Dados**:
+  - **Limite por Sessão**: Novos usuários recebem apenas as últimas **25 mensagens** para carregamento rápido e foco no contexto atual.
+  - **Trigger de Autolimpeza no PostgreSQL**: Mantém automaticamente apenas as últimas **150 mensagens** salvas no banco de dados, prevenindo acúmulo desnecessário de dados.
+- ✍️ **Indicador de Digitação ("Digitando...")**: Notificação instantânea efêmera utilizando o canal *Broadcast* do Supabase (sem persistir rascunhos no banco).
+- 👥 **Presença Online & Sessões Únicas**:
+  - Contador e indicador de usuários ativos na sala.
+  - Prevenção de sessões duplicadas (desconecta a sessão mais antiga caso a mesma conta seja aberta em outra aba/dispositivo).
 
 ---
 
-## 📁 Arquitetura do Projeto
+## 📂 Estrutura do Projeto
 
-O projeto segue a estrutura padrão modular recomendada para ecossistemas **Vite/React**, separando responsabilidades entre componentes, hooks e configurações:
+O projeto adota uma arquitetura limpa e desacoplada, separando responsabilidades entre componentes de interface, lógica de negócios e gerenciamento de estado:
 
 ```text
 src/
-├── assets/          # Imagens, ícones e recursos estáticos
-├── components/      # Componentes de Interface de Usuário (UI)
-│   ├── Chat/
-│   │   └── MessageList.jsx   # Exibição de mensagens, foto de perfil e autoscroll
-│   └── Login/
-│       └── LoginScreen.jsx   # Tela inicial de autenticação e feedback visual
-├── config/          # Inicialização de bibliotecas externas
-│   └── supabaseClient.js     # Cliente configurado do Supabase
-├── hooks/           # Lógica de Negócio e Estados Globais
-│   └── useChat.js            # Custom Hook com toda a inteligência do Realtime
-├── App.jsx          # Orquestrador da aplicação (Roteamento de Sessão)
-├── main.jsx         # Ponto de entrada do Vite
-└── index.css        # Configurações globais e importações do Tailwind CSS
+├── components/          # Componentes visuais isolados
+│   ├── ChatHeader.jsx   # Cabeçalho com dados da sessão e usuários online
+│   ├── ChatMessage.jsx  # Renderização individual de mensagens (usuário/sistema)
+│   ├── ChatInput.jsx    # Formulário de entrada com indicador "digitando..."
+│   └── LoginScreen.jsx  # Tela inicial de autenticação
+├── hooks/               # Custom Hooks
+│   └── useChat.js       # Regras de negócio, Supabase Realtime, Auth e Presença
+├── services/            # Configurações de clientes externos
+│   └── supabaseCliente.js
+├── App.jsx              # Componente container principal
+└── main.jsx             # Ponto de entrada da aplicação React
+```
 
-🛠️ Configuração e Instalação
-Pré-requisitos
+---
 
-    Node.js (versão 18 ou superior)
+## 🛠️ Tecnologias Utilizadas
 
-    Conta cadastrada no Supabase com um projeto ativo e o provedor Google OAuth configurado.
+- **Frontend**: [React.js](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/)
+- **Backend as a Service (BaaS)**: [Supabase](https://supabase.com/)
+  - Supabase Database (PostgreSQL)
+  - Supabase Auth (OAuth Google)
+  - Supabase Realtime (Postgres Changes, Broadcast & Presence)
 
-Passo a Passo
+---
 
-    Clone o repositório:
-    Bash
+## 🗄️ Configuração do Banco de Dados (Supabase SQL Script)
 
-git clone [https://github.com/seu-usuario/webchat.git](https://github.com/seu-usuario/webchat.git)
-cd webchat
+Para rodar a aplicação, execute o script SQL abaixo no **SQL Editor** do seu projeto no Supabase. Ele zera a estrutura prévia e configura a tabela `messages`, permissões (RLS e GRANT) e o gatilho de autolimpeza.
 
-Instale as dependências:
-Bash
+```sql
+-- 1. LIMPEZA INICIAL
+drop trigger if exists trigger_limit_messages on messages;
+drop function if exists limit_messages_count();
+drop table if exists messages;
 
-npm install
+-- 2. CRIAÇÃO DA TABELA MESSAGES
+create table messages (
+  id uuid default gen_random_uuid() primary key,
+  content text not null,
+  user_email text not null,
+  user_name text not null,
+  avatar text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
 
-Configure as Variáveis de Ambiente:
-Crie um arquivo .env na raiz do projeto e adicione suas credenciais do Supabase:
-Snippet de código
+-- 3. TRIGGER DE AUTOLIMPEZA (Mantém no máximo 150 mensagens no banco)
+create or replace function limit_messages_count()
+returns trigger as $$
+begin
+  delete from messages
+  where id not in (
+    select id from messages
+    order by created_at desc
+    limit 150
+  );
+  return new;
+end;
+$$ language plpgsql;
 
-VITE_SUPABASE_URL=[https://seu-projeto.supabase.co](https://seu-projeto.supabase.co)
-VITE_SUPABASE_ANON_KEY=sua-chave-anonima-aqui
+create trigger trigger_limit_messages
+  after insert on messages
+  for each statement
+  execute function limit_messages_count();
 
-Inicie o servidor de desenvolvimento:
-Bash
+-- 4. SEGURANÇA E PERMISSÕES (GRANT + RLS)
+grant select, insert, update, delete on public.messages to authenticated;
 
-    npm run dev
+alter table messages enable row level security;
 
-    Acesse a aplicação no navegador através do endereço exibido no terminal (geralmente http://localhost:5173).
+create policy "Permitir leitura para autenticados" 
+  on messages for select 
+  to authenticated 
+  using (true);
 
-🛡️ Regras de Negócio e Segurança
+create policy "Permitir inserção para autenticados" 
+  on messages for insert 
+  to authenticated 
+  with check (true);
+```
 
-    Garantia de Remetente:
-    Para garantir que as próprias mensagens sejam visualizadas em tempo real sem atrasos no cliente que a enviou, o canal Broadcast está configurado com self: true.
+> ⚠️ **Importante**: Após rodar o SQL, navegue até o painel do Supabase em **Database > Replication** (ou **Publications**) e certifique-se de ativar a replicação Realtime para a tabela `messages`.
 
-    Detecção de Sessão Duplicada via Presence:
-    Através da API de Presence, o aplicativo monitora o identificador (user.id) em cada sincronização (sync). Se o identificador for detectado mais de uma vez na sala, a aba secundária força a saída (signOut) garantindo a integridade do uso individual da conta.
+---
 
-📌 Próximos Passos (Roadmap de Melhorias)
+## 🔧 Como Executar Localmente
 
-    [ ] Persistir o histórico de mensagens em uma tabela do PostgreSQL no Supabase (utilizando Row Level Security - RLS).
+### Pré-requisitos
+- **Node.js** (v18 ou superior)
+- Conta no **Supabase** com um projeto configurado
 
-    [ ] Suporte a envio de imagens e anexos nos balões de conversa.
+### Passo a Passo
 
-    [ ] Criação de múltiplas salas temáticas de chat.
+1. **Clonar o repositório:**
+   ```bash
+   git clone https://github.com/seu-usuario/webchat-supabase.git
+   cd webchat-supabase
+   ```
 
-    [ ] Suporte a reações com emojis nas mensagens.
+2. **Instalar as dependências:**
+   ```bash
+   npm install
+   ```
 
-📄 Licença
+3. **Configurar as Variáveis de Ambiente:**
+   Crie um arquivo `.env.local` na raiz do projeto com as chaves do seu projeto Supabase:
+   ```env
+   VITE_SUPABASE_URL=https://seu-projeto.supabase.co
+   VITE_SUPABASE_ANON_KEY=sua-chave-anonima-aqui
+   ```
 
-Este projeto está sob a licença MIT. Para mais detalhes, consulte o arquivo LICENSE.
+4. **Configurar o Supabase Client:**
+   No seu arquivo `src/supabaseCliente.js`, certifique-se de que a inicialização está utilizando as variáveis de ambiente:
+   ```javascript
+   import { createClient } from '@supabase/supabase-js';
+
+   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+   const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+   export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+   ```
+
+5. **Executar a aplicação:**
+   ```bash
+   npm run dev
+   ```
+
+Acesse `http://localhost:5173` no seu navegador.
+
+---
+
+## 🤝 Contribuição
+
+Contribuições são super bem-vindas! Se quiser propor melhorias, adicionar suporte a envio de arquivos/imagens ou criar múltiplas salas de chat:
+
+1. Faça um Fork do projeto.
+2. Crie uma Branch para sua funcionalidade (`git checkout -b feature/NovaFuncionalidade`).
+3. Faça o Commit das alterações (`git commit -m 'Adiciona NovaFuncionalidade'`).
+4. Faça o Push para a Branch (`git push origin feature/NovaFuncionalidade`).
+5. Abra um Pull Request.
+
+---
+
+## 📜 Licença
+
+Este projeto está sob a licença [MIT](LICENSE).

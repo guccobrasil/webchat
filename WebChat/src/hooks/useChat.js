@@ -9,7 +9,6 @@ export function useChat() {
 
   const channelRef = useRef(null);
 
-  // 1. Gerenciamento de Sessão de Usuário
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) console.error("Erro ao buscar sessão:", error.message);
@@ -32,18 +31,16 @@ export function useChat() {
     await supabase.auth.signOut();
   };
 
-  // 2. Busca o histórico inicial (Limitado a 25 mensagens para o novo usuário)
   const fetchHistory = async () => {
     const { data, error } = await supabase
       .from("messages")
       .select("*")
-      .order("created_at", { ascending: false }) // Pega do mais recente para o mais antigo
-      .limit(25); // Traz apenas o contexto recente (25 mensagens)
+      .order("created_at", { ascending: false })
+      .limit(25); 
 
     if (error) {
       console.error("Erro ao buscar histórico de mensagens:", error);
     } else if (data) {
-      // Inverte o array para exibir cronologicamente na tela (mais antigas no topo)
       const formattedMessages = data.reverse().map((msg) => ({
         id: msg.id,
         message: msg.content,
@@ -57,7 +54,7 @@ export function useChat() {
     }
   };
 
-  // 3. Canal de Comunicação, Presença e Escuta em Tempo Real do Banco
+  // Escuta em Tempo Real do Banco
   useEffect(() => {
     if (!session?.user) {
       setUsersOnline([]);

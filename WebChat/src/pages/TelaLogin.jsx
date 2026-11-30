@@ -1,15 +1,15 @@
 import { useState } from "react";
 
-export default function TelaLogin({ onGoogleLogin, onRegister }) {
+export default function TelaLogin({ onGoogleLogin: loadGoogle, onRegister }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleGoogleLogin() {
+  async function carregandoGoogle() {
     setError("");
     setLoading(true);
 
     try {
-      await onGoogleLogin();
+      await loadGoogle();
     } catch {
       setError("Não foi possível entrar com o Google. Tente novamente.");
       setLoading(false);
@@ -20,7 +20,7 @@ export default function TelaLogin({ onGoogleLogin, onRegister }) {
     <main className="flex min-h-screen items-center justify-center bg-black p-4 text-white">
       <section aria-labelledby="login-little" className="w-full max-w-md rounded-xl border border-gray-400 p-8 sm:p-15">
 
-        <h1 id="login-title" className="text-center text-3xl font-bold">Bem-vindo ao WebChat</h1>
+        <h1 id="login-tittle" className="text-center text-3xl font-bold">Bem-vindo ao WebChat</h1>
         <p className="mt-3 text-center text-gray-400">Entre com sua conta Google para começar a conversar.</p>
 
         <div className="mt-6 space-y-4">
@@ -64,7 +64,7 @@ export default function TelaLogin({ onGoogleLogin, onRegister }) {
 
         <button
           type="button"
-          onClick={handleGoogleLogin}
+          onClick={carregandoGoogle}
           disabled={loading}
           aria-busy={loading}
           className="mt-2 flex w-full items-center justify-center gap-3 rounded-lg bg-black px-4 py-3 font-semibold text-white transition-colors hover:bg-gray-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"

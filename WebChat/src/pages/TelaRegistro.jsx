@@ -18,16 +18,16 @@ export default function TelaRegistro({ onLogin }) {
         const confirmarSenha = formData.get("confirmPassword");
 
         if (!nome) {
-            setError("🫤 Digite seu nome.");
+            setError("Digite seu nome.");
             return;
         }
 
         if (senha !== confirmarSenha) {
-            setError("😒 As senhas precisam ser iguais.");
+            setError("As senhas precisam ser iguais.");
             return;
         }
 
-        setSuccess("🫩 Dados validados! O cadastro ainda não foi enviado.");
+        setSuccess("Dados validados! O cadastro ainda não foi enviado.");
     }
 
     const inputClass =

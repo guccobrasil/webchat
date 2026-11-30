@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 
-export default function TelaRegistro() {
+export default function TelaRegistro({ onLogin }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
@@ -119,6 +119,12 @@ export default function TelaRegistro() {
                         Criar conta
                     </button>
                 </form>
+                <p className="mt-6 text-center text-sm text-gray-400">
+                    Já tem uma conta?{" "}
+                    <button type="button" onClick={onLogin} className="rounded text-blue-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400">
+                        Entrar
+                    </button>
+                </p>
             </div>
         </div>
     );

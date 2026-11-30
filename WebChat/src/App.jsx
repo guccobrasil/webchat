@@ -1,9 +1,11 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "../supabaseCliente";
 import TelaRegistro from "./pages/TelaRegistro";
+import TelaLogin from "./pages/TelaLogin";
 
 function App() {
   const [session, setSession] = useState(null);
+  const [authScreen, setAuthScreen] = useState("login");
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState("");
   const [usersOnline, setUsersOnline] = useState([]);
@@ -30,7 +32,7 @@ function App() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
     });
-    if (error) console.error("Erro na autenticação:", error.message);
+    if (error) throw error;
   };
 
   const signOut = async () => {
@@ -38,15 +40,11 @@ function App() {
     if (error) console.error("Erro ao sair:", error.message);
   };
 
-  useEffect(() => {
-    if (!session?.user) {
-      setUsersOnline([]);
-      return;
-    }
+  const userId = session?.user?.id;
+  const userName = session?.user?.user_metadata?.full_name || session?.user?.email;
 
-    const userId = session.user.id;
-    const userName =
-      session.user.user_metadata?.full_name || session.user.email;
+  useEffect(() => {
+    if (!userId) return;
 
     const roomOne = supabase.channel("room_one", {
       config: {
@@ -112,7 +110,7 @@ function App() {
       roomOne.unsubscribe();
       channelRef.current = null;
     };
-  }, [session?.user?.id]);
+  }, [userId, userName]);
 
   const sendMessage = async (e) => {
     e.preventDefault();
@@ -157,8 +155,12 @@ function App() {
   }, [messages]);
 
   if (!session) {
-  return <TelaRegistro />;
-}
+    return authScreen === "register" ? (
+      <TelaRegistro onLogin={() => setAuthScreen("login")} />
+    ) : (
+      <TelaLogin onGoogleLogin={signIn} onRegister={() => setAuthScreen("register")} />
+    );
+  }
 
   const currentUserEmail = session.user.email;
 

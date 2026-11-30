@@ -37,7 +37,7 @@ export default function TelaRegistro({ onLogin }) {
         <div className="min-h-screen flex items-center bg-black justify-center p-4">
             <div className="w-full max-w-md rounded-xl border border-gray-500 p-11">
                 <h1 className="text-3xl text-center font-bold text-white">
-                    Crie sua conta
+                    Crie sua conta no WebChat
                 </h1>
 
                 <p className="mt-2 text-center text-gray-400">

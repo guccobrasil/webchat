@@ -34,7 +34,7 @@ export default function TelaLogin({ onGoogleLogin, onRegister }) {
               type="email"
               autoComplete="email"
               placeholder="Digite seu e-mail"
-              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
             />
           </div>
 
@@ -48,7 +48,7 @@ export default function TelaLogin({ onGoogleLogin, onRegister }) {
               type="password"
               autoComplete="current-password"
               placeholder="Digite sua senha"
-              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
             />
           </div>
         </div>

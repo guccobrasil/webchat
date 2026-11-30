@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { supabase } from "../supabaseCliente";
+import TelaRegistro from "./pages/TelaRegistro";
 
 function App() {
   const [session, setSession] = useState(null);
@@ -156,17 +157,8 @@ function App() {
   }, [messages]);
 
   if (!session) {
-    return (
-      <div className="w-full flex h-screen justify-center items-center">
-        <button
-          onClick={signIn}
-          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Sign in with Google to chat
-        </button>
-      </div>
-    );
-  }
+  return <TelaRegistro />;
+}
 
   const currentUserEmail = session.user.email;
 

@@ -4,19 +4,24 @@ import Chat from "./pages/Chat";
 import TelaLogin from "./pages/TelaLogin";
 import TelaRegistro from "./pages/TelaRegistro";
 
-export default function App() {
+function AuthScreen({ onGoogleLogin }) {
   const [authScreen, setAuthScreen] = useState("login");
-  const chat = useChat();
 
-  if (!chat.session) {
-    return authScreen === "register" ? (
+  return authScreen === "register" ? (
       <TelaRegistro onLogin={() => setAuthScreen("login")} />
     ) : (
       <TelaLogin
-        onGoogleLogin={chat.signIn}
+        onGoogleLogin={onGoogleLogin}
         onRegister={() => setAuthScreen("register")}
       />
     );
+}
+
+export default function App() {
+  const chat = useChat();
+
+  if (!chat.session) {
+    return <AuthScreen onGoogleLogin={chat.signIn} />;
   }
 
   return <Chat {...chat} />;

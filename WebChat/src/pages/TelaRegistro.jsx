@@ -80,22 +80,34 @@ export default function TelaRegistro({ onLogin }) {
     }
 
     const inputClass =
-        "mt-1 w-full rounded-lg border border-gray-600 bg-white-800 p-3 text-white focus:outline-none focus:ring-1 focus:ring-blue-800";
+        "mt-2 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-gray-500 transition-colors focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400";
 
     return (
-        <div className="min-h-screen flex items-center bg-black justify-center p-4">
-            <div className="w-full max-w-md rounded-xl border border-gray-500 p-11">
-                <h1 className="text-3xl text-center font-bold text-white">
-                    Crie sua conta no WebChat
+        <main className="grid min-h-screen bg-black text-white md:grid-cols-2">
+            <aside className="flex items-center justify-center px-6 pt-12 pb-4 sm:px-10 md:py-12">
+                <div className="w-full max-w-xl">
+                    <h2 className="text-6xl leading-none font-medium tracking-tight sm:text-7xl lg:text-8xl xl:text-8xl">
+                        Uma boa <span className="text-blue-500">conversa</span> começa aqui.
+                    </h2>
+                    <p className="mt-6 max-w-sm text-base leading-relaxed text-gray-400">
+                        Compartilhe ideias, conheça pessoas e deixe o papo acontecer.
+                    </p>
+                </div>
+            </aside>
+            <div className="flex items-center justify-center px-6 py-12 sm:px-10">
+            <section aria-labelledby="register-title" className="w-full max-w-sm md:-translate-x-6 lg:-translate-x-15">
+                <p className="mb-4 text-sm font-medium tracking-wide text-gray-400">Cadastro</p>
+                <h1 id="register-title" className="text-3xl font-medium tracking-tight">
+                    Crie sua conta no TáGarela
                 </h1>
 
-                <p className="mt-2 text-center text-gray-400">
+                <p className="mt-2 text-sm text-gray-400">
                     Cadastre-se para começar a conversar.
                 </p>
 
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                     <div>
-                        <label htmlFor="name" className="text-white">
+                        <label htmlFor="name" className="text-sm text-gray-300">
                             Nome
                         </label>
                         <input
@@ -103,6 +115,7 @@ export default function TelaRegistro({ onLogin }) {
                             name="name"
                             type="text"
                             autoComplete="name"
+                            placeholder="Digite seu nome"
                             maxLength={50}
                             required
                             className={inputClass}
@@ -110,7 +123,7 @@ export default function TelaRegistro({ onLogin }) {
                     </div>
 
                     <div>
-                        <label htmlFor="email" className="text-white">
+                        <label htmlFor="email" className="text-sm text-gray-300">
                             E-mail
                         </label>
                         <input
@@ -118,13 +131,14 @@ export default function TelaRegistro({ onLogin }) {
                             name="email"
                             type="email"
                             autoComplete="email"
+                            placeholder="Digite seu e-mail"
                             required
                             className={inputClass}
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="password" className="text-white">
+                        <label htmlFor="password" className="text-sm text-gray-300">
                             Senha
                         </label>
                         <input
@@ -132,6 +146,7 @@ export default function TelaRegistro({ onLogin }) {
                             name="password"
                             type="password"
                             autoComplete="new-password"
+                            placeholder="No mínimo 8 caracteres"
                             minLength={8}
                             required
                             className={inputClass}
@@ -139,12 +154,13 @@ export default function TelaRegistro({ onLogin }) {
                     </div>
 
                     <div>
-                        <label htmlFor="confirmPassword" className="text-white">
+                        <label htmlFor="confirmPassword" className="text-sm text-gray-300">
                             Confirmar senha
                         </label>
                         <input
                             id="confirmPassword"
                             name="confirmPassword"
+                            placeholder="Repita sua senha"
                             type="password"
                             autoComplete="new-password"
                             minLength={8}
@@ -169,18 +185,19 @@ export default function TelaRegistro({ onLogin }) {
                         type="submit"
                         disabled={loading}
                         aria-busy={loading}
-                        className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700"
+                        className="flex w-full items-center justify-center rounded-lg bg-blue-500 px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
                     >
                         {loading ? "Criando conta..." : "Criar conta"}
                     </button>
                 </form>
-                <p className="mt-6 text-center text-sm text-gray-400">
+                <p className="mt-8 text-center text-sm text-gray-500">
                     Já tem uma conta?{" "}
-                    <button type="button" onClick={onLogin} className="rounded text-blue-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400">
+                    <button type="button" onClick={onLogin} disabled={loading} className="rounded text-gray-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:opacity-60">
                         Entrar
                     </button>
                 </p>
+            </section>
             </div>
-        </div>
+        </main>
     );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ChatHeader } from "../components/Chat/ChatHeader";
 import { ChatMessage } from "../components/Chat/ChatMessage";
 import { ChatInput } from "../components/Chat/ChatInput";
+import chatBackground from "../assets/chat-background.png";
 
 export default function Chat({
   session,
@@ -42,6 +43,12 @@ export default function Chat({
         <div
           ref={chatContainerRef}
           className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-6"
+          style={{
+            backgroundImage: `url(${chatBackground})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
         >
           {messages.map((msg) => (
             <ChatMessage

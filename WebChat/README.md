@@ -8,7 +8,7 @@ O sistema conta com autenticação social via **Google OAuth**, detecção de pr
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 - **[React 18+](https://react.dev/)** — Biblioteca para construção de interfaces de usuário dinâmicas.
 - **[Vite](https://vitejs.dev/)** — Build tool ultrarrápida para desenvolvimento frontend.
@@ -17,19 +17,19 @@ O sistema conta com autenticação social via **Google OAuth**, detecção de pr
 
 ---
 
-## ✨ Funcionalidades
+## Funcionalidades
 
-- 🔒 **Autenticação com Google (OAuth):** Login seguro e sem necessidade de senhas.
-- ⚡ **Chat em Tempo Real:** Comunicação instantânea via WebSockets (Supabase Broadcast).
-- 🟢 **Indicador de Presença (Users Online):** Contagem dinâmica de usuários ativos na sala.
-- 👋 **Notificações do Sistema:** Alertas em itálico sempre que um novo usuário entra no chat.
-- ⛔ **Bloqueio de Sessão Duplicada:** Desconecta automaticamente se o mesmo e-mail for aberto em duas abas ou dispositivos simultâneos.
-- 🎨 **Interface Responsiva & UI/UX Amigável:** Layout escuro (*Dark Mode*), balões de mensagens diferenciados por remetente e auto-scroll suave.
-- 🧹 **Validação de Entrada:** Prevenção contra envio de mensagens vazias ou contendo apenas espaços.
+- **Autenticação com Google (OAuth):** Login seguro e sem necessidade de senhas.
+- **Chat em Tempo Real:** Comunicação instantânea via WebSockets (Supabase Broadcast).
+- **Indicador de Presença (Users Online):** Contagem dinâmica de usuários ativos na sala.
+- **Notificações do Sistema:** Alertas em itálico sempre que um novo usuário entra no chat.
+- **Bloqueio de Sessão Duplicada:** Desconecta automaticamente se o mesmo e-mail for aberto em duas abas ou dispositivos simultâneos.
+- **Interface Responsiva & UI/UX Amigável:** Layout escuro (*Dark Mode*), balões de mensagens diferenciados por remetente e auto-scroll suave.
+- **Validação de Entrada:** Prevenção contra envio de mensagens vazias ou contendo apenas espaços.
 
 ---
 
-## 📁 Arquitetura do Projeto
+## Arquitetura do Projeto
 
 O projeto segue a estrutura padrão modular recomendada para ecossistemas **Vite/React**, separando responsabilidades entre componentes, hooks e configurações:
 

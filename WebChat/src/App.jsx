@@ -1,12 +1,27 @@
+﻿import { useState } from "react";
 import { useChat } from "./hooks/useChat";
-import { LoginScreen } from "./components/LoginScreen";
 import Chat from "./pages/Chat";
+import TelaLogin from "./pages/TelaLogin";
+import TelaRegistro from "./pages/TelaRegistro";
+
+function AuthScreen({ onGoogleLogin }) {
+  const [authScreen, setAuthScreen] = useState("login");
+
+  return authScreen === "register" ? (
+      <TelaRegistro onLogin={() => setAuthScreen("login")} />
+    ) : (
+      <TelaLogin
+        onGoogleLogin={onGoogleLogin}
+        onRegister={() => setAuthScreen("register")}
+      />
+    );
+}
 
 export default function App() {
   const chat = useChat();
 
   if (!chat.session) {
-    return <LoginScreen onSignIn={chat.signIn} />;
+    return <AuthScreen onGoogleLogin={chat.signIn} />;
   }
 
   return <Chat {...chat} />;

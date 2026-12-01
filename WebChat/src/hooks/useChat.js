@@ -25,7 +25,8 @@ export function useChat() {
   }, []);
 
   const signIn = async () => {
-    await supabase.auth.signInWithOAuth({ provider: "google" });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google" });
+    if (error) throw error;
   };
 
   const signOut = async () => {

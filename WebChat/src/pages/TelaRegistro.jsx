@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { supabase } from "../services/supabaseCliente";
 
 
 export default function TelaRegistro({ onLogin }) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
+        if (loading) return;
 
         setError("");
         setSuccess("");
@@ -14,6 +17,7 @@ export default function TelaRegistro({ onLogin }) {
         const formData = new FormData(event.currentTarget);
 
         const nome = formData.get("name").trim();
+        const email = formData.get("email").trim();
         const senha = formData.get("password");
         const confirmarSenha = formData.get("confirmPassword");
 
@@ -27,7 +31,52 @@ export default function TelaRegistro({ onLogin }) {
             return;
         }
 
-        setSuccess("Dados validados! O cadastro ainda não foi enviado.");
+        setLoading(true);
+        try {
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password: senha,
+                options: { data: { full_name: nome } },
+            });
+
+            if (error) {
+                const errorMessages = {
+                    weak_password: "A senha não atende aos requisitos configurados no Supabase. Use uma senha mais forte.",
+                    user_already_exists: "Não foi possível cadastrar com esses dados. Se já possui uma conta, tente entrar.",
+                    email_exists: "Não foi possível cadastrar com esses dados. Se já possui uma conta, tente entrar.",
+                    over_email_send_rate_limit: "Sistema de cadastro Instável, faça login com google.",
+                    over_request_rate_limit: "Muitas tentativas de cadastro. Aguarde antes de tentar novamente.",
+                    email_address_not_authorized: "O serviço de e-mail do projeto não permite enviar para este endereço. Troque o email por favor !",
+                    email_address_invalid: "Informe um endereço de e-mail válido.",
+                    signup_disabled: "O cadastro de novas contas está desabilitado no Supabase.",
+                    email_provider_disabled: "O cadastro por e-mail está desabilitado no Supabase.",
+                    captcha_failed: "A verificação de segurança falhou. Verifique a configuração de CAPTCHA do projeto.",
+                };
+                const message = errorMessages[error.code] || "Não foi possível criar a conta. Tente novamente mais tarde.";
+
+                if (import.meta.env.DEV) {
+                    console.error("Erro no cadastro:", {
+                        code: error.code,
+                        status: error.status,
+                        message: error.message,
+                    });
+                    setError(error.code === "over_email_send_rate_limit"
+                        ? message
+                        : `${message} Detalhe do Supabase: ${error.message} (código: ${error.code || "indisponível"}).`);
+                } else {
+                    setError(message);
+                }
+                return;
+            }
+
+            setSuccess(data.session
+                ? "Conta criada! Entrando no chat..."
+                : "Confira seu e-mail para confirmar o cadastro. Se já tem uma conta, entre pela tela de login.");
+        } catch {
+            setError("Não foi possível conectar. Tente novamente.");
+        } finally {
+            setLoading(false);
+        }
     }
 
     const inputClass =
@@ -82,6 +131,8 @@ export default function TelaRegistro({ onLogin }) {
                             id="password"
                             name="password"
                             type="password"
+                            autoComplete="new-password"
+                            minLength={8}
                             required
                             className={inputClass}
                         />
@@ -95,6 +146,8 @@ export default function TelaRegistro({ onLogin }) {
                             id="confirmPassword"
                             name="confirmPassword"
                             type="password"
+                            autoComplete="new-password"
+                            minLength={8}
                             required
                             className={inputClass}
                         />
@@ -114,9 +167,11 @@ export default function TelaRegistro({ onLogin }) {
 
                     <button
                         type="submit"
+                        disabled={loading}
+                        aria-busy={loading}
                         className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700"
                     >
-                        Criar conta
+                        {loading ? "Criando conta..." : "Criar conta"}
                     </button>
                 </form>
                 <p className="mt-6 text-center text-sm text-gray-400">

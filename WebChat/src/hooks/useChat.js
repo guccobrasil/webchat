@@ -11,13 +11,22 @@ export function useChat() {
 
   // 1. Gerenciamento de Sessão de Usuário
   useEffect(() => {
+    function updateSession(nextSession) {
+      setSession(nextSession);
+      if (!nextSession) {
+        setUsersOnline([]);
+        setMessages([]);
+        setNewMessage("");
+      }
+    }
+
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) console.error("Erro ao buscar sessão:", error.message);
-      setSession(session);
+      updateSession(session);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+      updateSession(session);
     });
     //log
 
@@ -30,7 +39,15 @@ export function useChat() {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Erro ao sair da conta:", error.message);
+      return;
+    }
+    setSession(null);
+    setUsersOnline([]);
+    setMessages([]);
+    setNewMessage("");
   };
 
   // 2. Busca o histórico inicial (Limitado a 25 mensagens para o novo usuário)
@@ -61,8 +78,6 @@ export function useChat() {
   // 3. Canal de Comunicação, Presença e Escuta em Tempo Real do Banco
   useEffect(() => {
     if (!session?.user) {
-      setUsersOnline([]);
-      setMessages([]);
       return;
     }
 

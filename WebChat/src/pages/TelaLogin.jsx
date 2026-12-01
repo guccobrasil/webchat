@@ -42,14 +42,16 @@ export default function TelaLogin({ onGoogleLogin: loadGoogle, onRegister }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black p-4 text-white">
-      <section aria-labelledby="login-tittle" className="w-full max-w-md rounded-xl border border-gray-400 p-8 sm:p-15">
+    <main className="grid min-h-screen bg-black text-white md:grid-cols-2">
+      <div className="flex items-center justify-center px-6 py-12 sm:px-10">
+      <section aria-labelledby="login-tittle" className="w-full max-w-sm">
 
-        <h1 id="login-tittle" className="text-center text-3xl font-bold">Bem-vindo ao WebChat</h1>
-        <p className="mt-3 text-center text-gray-400">Entre com e-mail e senha ou com sua conta Google.</p>
+        <p className="mb-4 text-sm font-medium tracking-wide text-gray-400">Login</p>
+        <h1 id="login-tittle" className="text-3xl font-medium tracking-tight">Bem-vindo ao TáGarela</h1>
+        <p className="mt-2 text-sm text-gray-400">Entre na sua conta para continuar.</p>
 
         <form onSubmit={handleSubmit}>
-        <div className="mt-6 space-y-4">
+        <div className="mt-8 space-y-5">
           <div>
             <label htmlFor="email" className="text-sm text-gray-300">
               E-mail
@@ -61,7 +63,7 @@ export default function TelaLogin({ onGoogleLogin: loadGoogle, onRegister }) {
               required
               autoComplete="email"
               placeholder="Digite seu e-mail"
-              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="mt-2 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-gray-500 transition-colors focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400"
             />
           </div>
 
@@ -76,7 +78,7 @@ export default function TelaLogin({ onGoogleLogin: loadGoogle, onRegister }) {
               required
               autoComplete="current-password"
               placeholder="Digite sua senha"
-              className="mt-1 w-full rounded-lg border border-gray-600 p-3 text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
+              className="mt-2 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-3 text-sm text-white placeholder:text-gray-500 transition-colors focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400"
             />
           </div>
         </div>
@@ -87,29 +89,44 @@ export default function TelaLogin({ onGoogleLogin: loadGoogle, onRegister }) {
           type="submit"
           disabled={loading}
           aria-busy={loading}
-          className="mt-8 flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition-colors hover:bg-blue-700"
+          className="mt-6 flex w-full items-center justify-center rounded-lg bg-white px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
         >
           {loading ? "Aguarde..." : "Entrar"}
         </button>
         </form>
+
+        <div className="my-6 flex items-center gap-4" aria-hidden="true">
+          <span className="h-px flex-1 bg-white/10" />
+          <span className="text-xs text-gray-500">ou</span>
+          <span className="h-px flex-1 bg-white/10" />
+        </div>
 
         <button
           type="button"
           onClick={carregandoGoogle}
           disabled={loading}
           aria-busy={loading}
-          className="mt-2 flex w-full items-center justify-center gap-3 rounded-lg bg-black px-4 py-3 font-semibold text-white transition-colors hover:bg-gray-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
+          className="flex w-full items-center justify-center rounded-lg border border-white/15 px-4 py-3 text-sm font-medium text-gray-200 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:cursor-wait disabled:opacity-60"
         >
 
           Entrar com Google
         </button>
 
         {error && <p role="alert" className="mt-4 text-center text-sm text-red-400">{error}</p>}
-        <p className="mt-6 text-center text-sm text-gray-400">
+        <p className="mt-8 text-center text-sm text-gray-500">
           Ainda não tem conta?{" "}
-          <button type="button" onClick={onRegister} disabled={loading} className="rounded text-blue-400 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:opacity-60">Cadastre-se</button>
+          <button type="button" onClick={onRegister} disabled={loading} className="rounded text-gray-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:opacity-60">Cadastre-se</button>
         </p>
       </section>
+      </div>
+
+<div className="hidden md:flex items-center justify-center">
+  <img
+    src="/chati.jpg"
+    alt=""
+   className="h-screen w-full object-cover"
+  />
+</div>
     </main>
   );
 }

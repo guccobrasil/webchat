@@ -1,8 +1,41 @@
-export function ChatMessage({ msg, currentUserEmail, formatTime }) {
+
+import { useState } from "react";
+import { Info } from "lucide-react";
+
+function Avatar({ src, name }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+
+  const initial = (name || "U").trim().charAt(0).toUpperCase();
+
+  if (!src || failedSrc === src) {
+    return (
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-zinc-800 text-sm font-semibold text-zinc-300">
+        {initial}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name || "Avatar"}
+      onError={() => setFailedSrc(src)}
+      className="h-9 w-9 shrink-0 rounded-full border border-zinc-700 object-cover"
+    />
+  );
+}
+
+export function ChatMessage({
+  msg,
+  currentUserEmail,
+  formatTime,
+}) {
+  // Mensagens do sistema
   if (msg.isSystem) {
     return (
-      <div className="my-2 flex justify-center w-full">
-        <span className="text-xs italic text-gray-400 bg-gray-800/60 px-3 py-1 rounded-full border border-gray-700">
+      <div className="my-2 flex w-full justify-center">
+        <span className="flex max-w-full items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/80 px-4 py-1.5 text-xs text-zinc-400">
+          <Info size={13} className="shrink-0" />
           {msg.message}
         </span>
       </div>
@@ -10,44 +43,57 @@ export function ChatMessage({ msg, currentUserEmail, formatTime }) {
   }
 
   const isMyMessage = msg.user_email === currentUserEmail;
+  const userName = msg.user_name || msg.user_email || "Usuário";
 
   return (
-    <div className={`my-2 flex w-full items-start ${isMyMessage ? "justify-end" : "justify-start"}`}>
+    <div
+      className={`flex w-full items-end gap-2 ${
+        isMyMessage ? "justify-end" : "justify-start"
+      }`}
+    >
+
+      {/* Avatar de quem enviou */}
       {!isMyMessage && (
-        <img
-          src={msg.avatar || "https://via.placeholder.com/40"}
-          alt="avatar"
-          className="w-10 h-10 rounded-full mr-2 object-cover"
-        />
+        <Avatar src={msg.avatar} name={userName} />
       )}
 
-      <div className="flex flex-col max-w-[70%]">
+      {/* Balão da mensagem */}
+      <div className="flex min-w-0 max-w-[80%] flex-col sm:max-w-[65%]">
         <div
-          className={`p-3 rounded-xl break-words ${
+          className={`rounded-2xl px-4 py-2.5 shadow-sm ${
             isMyMessage
-              ? "bg-blue-600 text-white rounded-br-none"
-              : "bg-gray-700 text-white rounded-bl-none"
+              ? "rounded-br-sm bg-blue-600 text-white"
+              : "rounded-bl-sm border border-zinc-700/50 bg-zinc-800 text-zinc-100"
           }`}
         >
+
           {!isMyMessage && (
-            <span className="text-xs font-bold text-gray-300 block mb-1">
-              {msg.user_name}
+            <span className="mb-1 block break-words text-xs font-semibold text-blue-300">
+              {userName}
             </span>
           )}
-          <p>{msg.message}</p>
+
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+            {msg.message}
+          </p>
+
+          {/* Horário dentro do balão */}
+          <div
+            className={`mt-1 flex justify-end text-[10px] ${
+              isMyMessage ? "text-blue-100/80" : "text-zinc-400"
+            }`}
+          >
+            {formatTime(msg.timestamp)}
+          </div>
+
         </div>
-        <span className={`text-[10px] text-gray-400 mt-1 ${isMyMessage ? "text-right" : "text-left"}`}>
-          {formatTime(msg.timestamp)}
-        </span>
       </div>
 
+      {/* Avatar do usuário atual */}
       {isMyMessage && (
-        <img
-          src={msg.avatar || "https://via.placeholder.com/40"}
-          alt="avatar"
-          className="w-10 h-10 rounded-full ml-2 object-cover"
-        />
+        <Avatar src={msg.avatar} name={userName} />
       )}
+
     </div>
   );
 }

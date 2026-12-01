@@ -1,3 +1,4 @@
+
 import { useEffect, useRef } from "react";
 import { ChatHeader } from "../components/Chat/ChatHeader";
 import { ChatMessage } from "../components/Chat/ChatMessage";
@@ -26,9 +27,8 @@ export default function Chat({
   }, [messages]);
 
   return (
-    <main className="flex h-dvh w-full items-center justify-center bg-black p-3 text-white sm:p-6">
-
-      <section className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 sm:h-[85dvh]">
+    <main className="flex h-dvh w-full items-center justify-center bg-black text-white sm:p-4">
+      <section className="flex h-full w-full max-w-[1400px] flex-col overflow-hidden border border-zinc-800 bg-zinc-950 sm:h-[94dvh] sm:rounded-2xl shadow-2xl">
 
         {/* Cabeçalho */}
         <div className="shrink-0">
@@ -42,9 +42,9 @@ export default function Chat({
         {/* Área de mensagens */}
         <div
           ref={chatContainerRef}
-          className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 sm:p-6"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6"
           style={{
-            backgroundImage: `url(${chatBackground})`,
+            backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.50), rgba(0, 0, 0, 0.50)), url(${chatBackground})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -70,7 +70,6 @@ export default function Chat({
         </div>
 
       </section>
-
     </main>
   );
 }

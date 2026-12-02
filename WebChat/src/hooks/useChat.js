@@ -9,14 +9,24 @@ export function useChat() {
 
   const channelRef = useRef(null);
 
+  // 1. Gerenciamento de Sessão de Usuário
   useEffect(() => {
+    function updateSession(nextSession) {
+      setSession(nextSession);
+      if (!nextSession) {
+        setUsersOnline([]);
+        setMessages([]);
+        setNewMessage("");
+      }
+    }
+
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       if (error) console.error("Erro ao buscar sessão:", error.message);
-      setSession(session);
+      updateSession(session);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+      updateSession(session);
     });
     //log
 
@@ -24,23 +34,34 @@ export function useChat() {
   }, []);
 
   const signIn = async () => {
-    await supabase.auth.signInWithOAuth({ provider: "google" });
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google" });
+    if (error) throw error;
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Erro ao sair da conta:", error.message);
+      return;
+    }
+    setSession(null);
+    setUsersOnline([]);
+    setMessages([]);
+    setNewMessage("");
   };
 
+  // 2. Busca o histórico inicial (Limitado a 25 mensagens para o novo usuário)
   const fetchHistory = async () => {
     const { data, error } = await supabase
       .from("messages")
       .select("*")
-      .order("created_at", { ascending: false })
-      .limit(25); 
+      .order("created_at", { ascending: false }) // Pega do mais recente para o mais antigo
+      .limit(25); // Traz apenas o contexto recente (25 mensagens)
 
     if (error) {
       console.error("Erro ao buscar histórico de mensagens:", error);
     } else if (data) {
+      // Inverte o array para exibir cronologicamente na tela (mais antigas no topo)
       const formattedMessages = data.reverse().map((msg) => ({
         id: msg.id,
         message: msg.content,
@@ -54,11 +75,9 @@ export function useChat() {
     }
   };
 
-  // Escuta em Tempo Real do Banco
+  // 3. Canal de Comunicação, Presença e Escuta em Tempo Real do Banco
   useEffect(() => {
     if (!session?.user) {
-      setUsersOnline([]);
-      setMessages([]);
       return;
     }
 
